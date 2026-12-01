@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ticket Counter — Answer to Sell (DSA Game)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #1e1b3a;
+      --mint-bg: #a3f7b5;
+      --stage-cream: #fff5c0;
+      --curtain-red: #d92626;
+      --curtain-dark: #9e1414;
+      --booth-purple: #7c3aed;
+      --booth-dark: #4c1d95;
+      --orange-pill: #ff7714;
+      --wood-light: #d69e66;
+      --wood-dark: #b87b44;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+      background-color: #161529;
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      overflow-x: hidden;
+    }
+
+    /* Main Arcade Cabinet Frame */
+    .arcade-frame {
+      width: 100%;
+      max-width: 1180px;
+      background: linear-gradient(180deg, #b5ffbe 0%, #8ce99a 100%);
+      border: 5px solid var(--ink);
+      border-radius: 28px;
+      box-shadow: 0 18px 0 #0d0c1d, 0 26px 40px rgba(0, 0, 0, 0.55);
+      padding: 12px 16px 16px 16px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Tactile Cartoon Pill & Button Styles */
+    .cartoon-pill {
+      border: 3.5px solid var(--ink);
+      border-radius: 9999px;
+      box-shadow: 0 4px 0 var(--ink);
+    }
+
+    .btn-arcade {
+      border: 3.5px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 0 6px 0 var(--ink);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-arcade::after {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 10px;
+      right: 10px;
+      height: 28%;
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .btn-arcade:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 0 var(--ink);
+    }
+
+    .btn-arcade:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .btn-arcade:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    /* Theatre Stage Container */
+    .theatre-stage {
+      background: radial-gradient(circle at 50% 42%, #fffbe0 0%, #fff0a8 65%, #f7df7c 100%);
+      border: 4px solid var(--ink);
+      border-radius: 22px;
+      position: relative;
+      overflow: hidden;
+      min-height: 490px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: inset 0 8px 18px rgba(184, 123, 68, 0.22);
+    }
+
+    /* Top Marquee Scallops */
+    .marquee-top {
+      position: relative;
+      z-index: 15;
+      height: 36px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .marquee-bar {
+      height: 12px;
+      background: #e03131;
+      border-bottom: 3px solid var(--ink);
+      width: 100%;
+    }
+
+    .marquee-scallops {
+      display: flex;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .scallop {
+      flex: 1 0 38px;
+      height: 24px;
+      background: #ffd43b;
+      border: 3px solid var(--ink);
+      border-top: none;
+      border-radius: 0 0 50% 50%;
+      margin-left: -2px;
+      animation: marqueeGlow 1.8s infinite alternate;
+    }
+
+    .scallop:nth-child(even) {
+      background: #fcc419;
+      animation-delay: 0.9s;
+    }
+
+    @keyframes marqueeGlow {
+      0% { filter: brightness(0.96); }
+      100% { filter: brightness(1.1); }
+    }
+
+    /* Side Red Curtains */
+    .curtain-left, .curtain-right {
+      position: absolute;
+      top: 10px;
+      bottom: 84px;
+      width: 58px;
+      z-index: 12;
+      background: repeating-linear-gradient(
+        90deg,
+        #d92626 0px,
+        #f03e3e 12px,
+        #a61e1e 22px,
+        #d92626 30px
+      );
+      border-bottom: 4px solid var(--ink);
+      pointer-events: none;
+    }
+
+    .curtain-left {
+      left: 0;
+      border-right: 4px solid var(--ink);
+      border-bottom-right-radius: 18px;
+    }
+
+    .curtain-right {
+      right: 0;
+      border-left: 4px solid var(--ink);
+      border-bottom-left-radius: 18px;
+    }
+
+    /* Wooden Stage Floor */
+    .stage-floor {
+      height: 92px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        90deg,
+        #d99b66 0px,
+        #d99b66 44px,
+        #8c5327 44px,
+        #8c5327 47px,
+        #c98850 47px,
+        #c98850 91px,
+        #8c5327 91px,
+        #8c5327 94px
+      );
+      border-top: 4px solid var(--ink);
+      position: relative;
+      z-index: 14;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 12px;
+    }
+
+    /* Speech Bubble */
+    .speech-bubble {
+      background: #ffffff;
+      border: 3.5px solid var(--ink);
+      border-radius: 22px;
+      box-shadow: 0 6px 0 rgba(30, 27, 58, 0.18);
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      bottom: -18px;
+      left: 44px;
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 18px solid var(--ink);
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -12px;
+      left: 47px;
+      width: 0;
+      height: 0;
+      border-left: 11px solid transparent;
+      border-right: 11px solid transparent;
+      border-top: 14px solid #ffffff;
+    }
+
+    /* Customer Animations */
+    .customer-entity {
+      position: absolute;
+      bottom: 86px;
+      width: 78px;
+      transition: left 0.55s cubic-bezier(0.25, 1, 0.5, 1), transform 0.35s ease, opacity 0.35s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 16;
+    }
+
+    .customer-bob {
+      animation: idleBob 1.3s ease-in-out infinite alternate;
+    }
+
+    .customer-walk {
+      animation: walkWaddle 0.24s ease-in-out infinite alternate !important;
+    }
+
+    @keyframes idleBob {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-4px); }
+    }
+
+    @keyframes walkWaddle {
+      0% { transform: translateY(0px) rotate(-4deg); }
+      100% { transform: translateY(-7px) rotate(4deg); }
+    }
+
+    @keyframes sellerWave {
+      0%, 100% { transform: rotate(-12deg); }
+      50% { transform: rotate(22deg); }
+    }
+
+    .seller-arm-wave {
+      transform-origin: 68px 66px;
+      animation: sellerWave 1.1s ease-in-out infinite;
+    }
+
+    @keyframes shakeHard {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-3deg); }
+      40% { transform: translateX(8px) rotate(3deg); }
+      60% { transform: translateX(-6px) rotate(-2deg); }
+      80% { transform: translateX(6px) rotate(2deg); }
+    }
+
+    .shake-anim {
+      animation: shakeHard 0.42s ease-in-out;
+    }
+
+    @keyframes furiousPulse {
+      0%, 100% { transform: scale(1) translateX(0); }
+      25% { transform: scale(1.04) translateX(-2px); }
+      75% { transform: scale(1.04) translateX(2px); }
+    }
+
+    .furious-anim {
+      animation: furiousPulse 0.25s infinite;
+    }
+
+    /* Flying Golden Ticket Animation */
+    @keyframes flyTicket {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(0.7) rotate(-10deg);
+      }
+      50% {
+        opacity: 1;
+        transform: translate(75px, -45px) scale(1.25) rotate(12deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(135px, -10px) scale(0.85) rotate(25deg);
+      }
+    }
+
+    .flying-ticket {
+      position: absolute;
+      left: 170px;
+      bottom: 185px;
+      z-index: 40;
+      pointer-events: none;
+      animation: flyTicket 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Floating Points Popup */
+    @keyframes floatScore {
+      0% { opacity: 1; transform: translateY(0) scale(0.8); }
+      30% { opacity: 1; transform: translateY(-18px) scale(1.15); }
+      100% { opacity: 0; transform: translateY(-48px) scale(1); }
+    }
+
+    .score-popup {
+      position: absolute;
+      z-index: 45;
+      pointer-events: none;
+      font-weight: 900;
+      font-size: 1.35rem;
+      text-shadow: 2px 2px 0 var(--ink), -1px -1px 0 var(--ink), 1px -1px 0 var(--ink), -1px 1px 0 var(--ink);
+      animation: floatScore 0.9s ease-out forwards;
+    }
+
+    /* Heart Lost Animation */
+    @keyframes heartBreak {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.35) rotate(-12deg); }
+      100% { transform: scale(0.85); opacity: 0.28; filter: grayscale(1); }
+    }
+
+    .heart-lost {
+      animation: heartBreak 0.45s ease forwards;
+    }
+
+    /* Steam Puff for Angry Customer */
+    @keyframes steamRise {
+      0% { opacity: 0.9; transform: translateY(0) scale(0.6); }
+      100% { opacity: 0; transform: translateY(-22px) scale(1.3); }
+    }
+
+    .steam-puff {
+      animation: steamRise 0.7s ease-out infinite;
+    }
+
+    /* Responsive adjustments for smaller screens */
+    @media (max-width: 900px) {
+      .theatre-stage {
+        min-height: 440px;
+      }
+      .curtain-left, .curtain-right {
+        width: 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MAIN GAME CABINET -->
+  <div class="arcade-frame" id="gameCabinet">
+    
+    <!-- TOP HEADER BAR -->
+    <header class="flex flex-wrap items-center justify-between gap-2 px-1">
+      <div class="flex items-center gap-2">
+        <button id="homeBtn" class="btn-arcade bg-white hover:bg-gray-50 text-[#1e1b3a] font-extrabold text-xs sm:text-sm px-4 py-2 rounded-full tracking-wide uppercase">
+          HOME SCREEN
+        </button>
+        <button id="soundToggleBtn" title="Toggle Sound Effects" class="btn-arcade bg-[#ffd43b] text-[#1e1b3a] font-extrabold text-xs sm:text-sm px-3 py-2 rounded-full flex items-center gap-1">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
+
+      <!-- Center Orange Title Banner -->
+      <div class="cartoon-pill bg-[#ff7714] px-6 sm:px-12 py-1.5 sm:py-2 text-center shadow-md order-first sm:order-none w-full sm:w-auto">
+        <h1 class="text-white font-black text-xl sm:text-3xl tracking-wider drop-shadow-[0_2px_0_#1e1b3a]">
+          TICKET COUNTER
+        </h1>
+      </div>
+
+      <!-- Queue Visualizer Toggle -->
+      <button id="toggleQueueBarBtn" class="btn-arcade bg-[#e5dbff] text-[#1e1b3a] font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-full flex items-center gap-1.5">
+        <span>📊</span>
+        <span class="hidden md:inline">FIFO Queue</span>
+        <span id="queueCountBadge" class="bg-[#7c3aed] text-white text-xs px-2 py-0.5 rounded-full">0</span>
+      </button>
+    </header>
+
+    <!-- LIVE FIFO QUEUE VISUALIZER STRIP (Collapsible, open by default for DSA learning) -->
+    <div id="fifoInspectorBar" class="bg-[#fff9db] border-[3.5px] border-[#1e1b3a] rounded-2xl px-3 py-2 flex flex-wrap items-center justify-between gap-2 shadow-sm">
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="bg-[#7c3aed] text-white text-xs font-extrabold px-2.5 py-1 rounded-lg border-2 border-[#1e1b3a]">
+          QUEUE (FIFO)
+        </span>
+        <span class="text-xs font-bold text-[#5c5470]">FRONT →</span>
+        <div id="fifoNodesContainer" class="flex items-center gap-1.5 overflow-x-auto max-w-[55vw] sm:max-w-md py-0.5">
+          <!-- Dynamic FIFO nodes rendered here -->
+        </div>
+        <span class="text-xs font-bold text-[#5c5470]">← REAR</span>
+      </div>
+      <div id="dsaOperationLog" class="text-xs font-extrabold text-[#4c1d95] bg-[#f3e8ff] border-2 border-[#1e1b3a] px-3 py-1 rounded-full">
+        Ready: queue.enqueue() initialized
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT GRID: STAGE (LEFT/CENTER) + STATS PANEL (RIGHT) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+      
+      <!-- THEATRE STAGE (9 Columns on Desktop) -->
+      <div class="lg:col-span-9 theatre-stage" id="theatreStage">
+        
+        <!-- Top Marquee Lights -->
+        <div class="marquee-top">
+          <div class="marquee-bar"></div>
+          <div class="marquee-scallops" id="marqueeScallops"></div>
+        </div>
+
+        <!-- Left & Right Red Stage Curtains -->
+        <div class="curtain-left"></div>
+        <div class="curtain-right"></div>
+
+        <!-- Dynamic Feedback Layer (Flying Tickets & Score Popups) -->
+        <div id="fxLayer" class="absolute inset-0 pointer-events-none z-40"></div>
+
+        <!-- MIDDLE PLAYABLE STAGE AREA -->
+        <div class="relative flex-1 w-full px-6 sm:px-14 pt-2 pb-24 flex flex-col justify-between z-20">
+          
+          <!-- SPEECH BUBBLE ABOVE FRONT CUSTOMER -->
+          <div class="w-full flex justify-center lg:justify-start lg:pl-[235px] mt-1">
+            <div id="speechBubble" class="speech-bubble w-full max-w-[440px] px-5 py-3.5 text-center">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span id="questionTopicBadge" class="text-[11px] font-extrabold uppercase tracking-wider bg-[#e0f2fe] text-[#0369a1] border-2 border-[#1e1b3a] px-2.5 py-0.5 rounded-full">
+                  DATA STRUCTURES
+                </span>
+                <span id="customerProgressBadge" class="text-[11px] font-extrabold text-[#6b7280]">
+                  Customer 1 of 10
+                </span>
+              </div>
+              <h2 id="questionText" class="text-base sm:text-xl font-black text-[#1e1b3a] leading-snug">
+                Which structure is FIFO?
+              </h2>
+              <p id="questionSubtitle" class="text-xs sm:text-sm font-extrabold text-[#9a3412] mt-1">
+                I will buy a ticket if you are right!
+              </p>
+            </div>
+          </div>
+
+          <!-- TICKET BOOTH ON LEFT -->
+          <div class="absolute left-7 sm:left-14 bottom-2 z-20 flex flex-col items-center">
+            <!-- Ticket Booth SVG -->
+            <svg width="168" height="225" viewBox="0 0 180 240" class="drop-shadow-[0_6px_0_rgba(30,27,58,0.2)]">
+              <!-- Booth Outer Body -->
+              <rect x="10" y="10" width="160" height="220" rx="18" fill="#7c3aed" stroke="#1e1b3a" stroke-width="5"/>
+              <!-- Booth Inner Trim -->
+              <rect x="20" y="20" width="140" height="200" rx="12" fill="#8b5cf6" stroke="#1e1b3a" stroke-width="3"/>
+              
+              <!-- Yellow "TICKETS" Header Sign -->
+              <rect x="26" y="26" width="128" height="36" rx="10" fill="#ffd43b" stroke="#1e1b3a" stroke-width="4"/>
+              <text x="90" y="50" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="900" font-size="20" fill="#1e1b3a" letter-spacing="1">TICKETS</text>
+
+              <!-- Booth Window -->
+              <rect x="28" y="72" width="124" height="86" rx="10" fill="#bae6fd" stroke="#1e1b3a" stroke-width="4"/>
+              <!-- Window Reflection -->
+              <path d="M36 80 L65 80 L45 148 L36 148 Z" fill="#e0f2fe" opacity="0.6"/>
+
+              <!-- SELLER CHARACTER INSIDE BOOTH -->
+              <g id="sellerCharacter">
+                <!-- Seller Torso -->
+                <path d="M64 156 C64 134, 112 134, 112 156 Z" fill="#f43f5e" stroke="#1e1b3a" stroke-width="3.5"/>
+                <!-- Seller Waving Arm -->
+                <g class="seller-arm-wave">
+                  <path d="M106 142 Q126 124 122 106" fill="none" stroke="#f5c29b" stroke-width="9" stroke-linecap="round"/>
+                  <path d="M106 142 Q126 124 122 106" fill="none" stroke="#1e1b3a" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="122" cy="105" r="6" fill="#f5c29b" stroke="#1e1b3a" stroke-width="3"/>
+                </g>
+                <!-- Seller Pigtails -->
+                <circle cx="65" cy="112" r="11" fill="#1e1b3a"/>
+                <circle cx="111" cy="112" r="11" fill="#1e1b3a"/>
+                <!-- Seller Head -->
+                <circle cx="88" cy="112" r="20" fill="#f5c29b" stroke="#1e1b3a" stroke-width="3.5"/>
+                <!-- Seller Hair Bangs -->
+                <path d="M68 110 C68 92, 108 92, 108 110 C102 102, 94 102, 88 106 C82 102, 74 102, 68 110 Z" fill="#1e1b3a"/>
+                <!-- Seller Glasses & Eyes -->
+                <circle cx="81" cy="113" r="5.5" fill="#ffffff" stroke="#1e1b3a" stroke-width="2.5"/>
+                <circle cx="95" cy="113" r="5.5" fill="#ffffff" stroke="#1e1b3a" stroke-width="2.5"/>
+                <circle cx="82" cy="113" r="2.2" fill="#1e1b3a"/>
+                <circle cx="94" cy="113" r="2.2" fill="#1e1b3a"/>
+                <!-- Rosy Cheeks -->
+                <ellipse cx="75" cy="119" rx="3.5" ry="2" fill="#fb7185" opacity="0.7"/>
+                <ellipse cx="101" cy="119" rx="3.5" ry="2" fill="#fb7185" opacity="0.7"/>
+                <!-- Happy Smile -->
+                <path d="M83 121 Q88 127 93 121" fill="none" stroke="#1e1b3a" stroke-width="2.5" stroke-linecap="round"/>
+              </g>
+
+              <!-- 3 Small TKT Cards on Window Sill -->
+              <g transform="translate(34, 141)">
+                <rect x="0" y="0" width="28" height="15" rx="3" fill="#fff9db" stroke="#1e1b3a" stroke-width="2.5"/>
+                <text x="14" y="11" text-anchor="middle" font-size="8" font-weight="900" fill="#d92626">TKT</text>
+              </g>
+              <g transform="translate(76, 141)">
+                <rect x="0" y="0" width="28" height="15" rx="3" fill="#fff9db" stroke="#1e1b3a" stroke-width="2.5"/>
+                <text x="14" y="11" text-anchor="middle" font-size="8" font-weight="900" fill="#d92626">TKT</text>
+              </g>
+              <g transform="translate(118, 141)">
+                <rect x="0" y="0" width="28" height="15" rx="3" fill="#fff9db" stroke="#1e1b3a" stroke-width="2.5"/>
+                <text x="14" y="11" text-anchor="middle" font-size="8" font-weight="900" fill="#d92626">TKT</text>
+              </g>
+
+              <!-- Counter Ledge -->
+              <rect x="18" y="158" width="144" height="16" rx="8" fill="#fef08a" stroke="#1e1b3a" stroke-width="4"/>
+
+              <!-- Decorative Lower Booth Panel -->
+              <rect x="32" y="184" width="116" height="26" rx="8" fill="#6d28d9" stroke="#1e1b3a" stroke-width="3"/>
+            </svg>
+          </div>
+
+          <!-- CUSTOMERS QUEUE LINE CONTAINER -->
+          <div id="customersStageLayer" class="absolute inset-0 pointer-events-none z-20">
+            <!-- Customers are dynamically positioned here via JS -->
+          </div>
+
+        </div>
+
+        <!-- WOODEN STAGE FLOOR + ANSWER BUTTONS -->
+        <div class="stage-floor">
+          <!-- FRONT & REAR Queue Position Labels on the wooden deck -->
+          <div class="w-full relative h-4 mb-1 hidden sm:block">
+            <span id="frontLabel" class="absolute text-[11px] font-black tracking-wider text-[#5c2d0c] uppercase transition-all duration-300" style="left: 268px;">
+              ▲ FRONT
+            </span>
+            <span id="rearLabel" class="absolute text-[11px] font-black tracking-wider text-[#5c2d0c] uppercase transition-all duration-300" style="left: 620px;">
+              ▲ REAR
+            </span>
+          </div>
+
+          <!-- 3 ARCADE ANSWER BUTTONS -->
+          <div id="answerButtonsContainer" class="grid grid-cols-3 gap-2.5 sm:gap-5 w-full max-w-[660px] z-30">
+            <button data-idx="0" class="answer-btn btn-arcade bg-[#4dabf7] text-[#1e1b3a] font-black text-sm sm:text-lg py-2.5 sm:py-3 px-2 sm:px-4 truncate">
+              <span class="hidden sm:inline text-xs bg-white/60 px-1.5 py-0.5 rounded mr-1 border border-[#1e1b3a]">1</span>
+              <span class="btn-label">Stack</span>
+            </button>
+            <button data-idx="1" class="answer-btn btn-arcade bg-[#40c057] text-[#1e1b3a] font-black text-sm sm:text-lg py-2.5 sm:py-3 px-2 sm:px-4 truncate">
+              <span class="hidden sm:inline text-xs bg-white/60 px-1.5 py-0.5 rounded mr-1 border border-[#1e1b3a]">2</span>
+              <span class="btn-label">Queue</span>
+            </button>
+            <button data-idx="2" class="answer-btn btn-arcade bg-[#f783ac] text-[#1e1b3a] font-black text-sm sm:text-lg py-2.5 sm:py-3 px-2 sm:px-4 truncate">
+              <span class="hidden sm:inline text-xs bg-white/60 px-1.5 py-0.5 rounded mr-1 border border-[#1e1b3a]">3</span>
+              <span class="btn-label">Tree</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT STATUS PANEL (3 Columns on Desktop) -->
+      <aside class="lg:col-span-3 flex flex-col justify-between bg-[#fff9f0] border-4 border-[#1e1b3a] rounded-[24px] p-4 shadow-[0_6px_0_rgba(30,27,58,0.18)] relative">
+        
+        <!-- LIVES Section -->
+        <div class="flex flex-col items-center">
+          <div class="cartoon-pill bg-[#7c3aed] text-white font-black text-sm sm:text-base px-7 py-1.5 tracking-wider uppercase -mt-7 mb-3">
+            LIVES
+          </div>
+
+          <!-- 3 Animated Hearts -->
+          <div id="heartsContainer" class="flex items-center justify-center gap-2.5 my-1">
+            <svg class="heart-icon w-10 h-10 sm:w-11 sm:h-11 drop-shadow-[0_3px_0_#1e1b3a]" viewBox="0 0 40 36">
+              <path d="M20 33 C20 33 3 22 3 11 C3 5.5 7.5 2 12.5 2 C15.8 2 18.5 3.8 20 6.5 C21.5 3.8 24.2 2 27.5 2 C32.5 2 37 5.5 37 11 C37 22 20 33 20 33 Z" fill="#fa5252" stroke="#1e1b3a" stroke-width="3"/>
+              <ellipse cx="11" cy="9" rx="3" ry="1.8" transform="rotate(-25 11 9)" fill="#ffc9c9"/>
+            </svg>
+            <svg class="heart-icon w-10 h-10 sm:w-11 sm:h-11 drop-shadow-[0_3px_0_#1e1b3a]" viewBox="0 0 40 36">
+              <path d="M20 33 C20 33 3 22 3 11 C3 5.5 7.5 2 12.5 2 C15.8 2 18.5 3.8 20 6.5 C21.5 3.8 24.2 2 27.5 2 C32.5 2 37 5.5 37 11 C37 22 20 33 20 33 Z" fill="#fa5252" stroke="#1e1b3a" stroke-width="3"/>
+              <ellipse cx="11" cy="9" rx="3" ry="1.8" transform="rotate(-25 11 9)" fill="#ffc9c9"/>
+            </svg>
+            <svg class="heart-icon w-10 h-10 sm:w-11 sm:h-11 drop-shadow-[0_3px_0_#1e1b3a]" viewBox="0 0 40 36">
+              <path d="M20 33 C20 33 3 22 3 11 C3 5.5 7.5 2 12.5 2 C15.8 2 18.5 3.8 20 6.5 C21.5 3.8 24.2 2 27.5 2 C32.5 2 37 5.5 37 11 C37 22 20 33 20 33 Z" fill="#fa5252" stroke="#1e1b3a" stroke-width="3"/>
+              <ellipse cx="11" cy="9" rx="3" ry="1.8" transform="rotate(-25 11 9)" fill="#ffc9c9"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- SCORE Section -->
+        <div class="my-3 text-center bg-white border-[3px] border-[#1e1b3a] rounded-2xl py-3 px-2 shadow-inner">
+          <div class="text-xs sm:text-sm font-black tracking-widest text-[#9a3412] uppercase">
+            SCORE
+          </div>
+          <div id="scoreDisplay" class="text-3xl sm:text-4xl font-black text-[#1e1b3a] mt-0.5">
+            0
+          </div>
+          <div id="streakBadge" class="text-xs font-extrabold text-[#7c3aed] mt-1">
+            Streak: 0 🔥
+          </div>
+        </div>
+
+        <!-- SOLD, REMAINING & TIME PILLS -->
+        <div class="flex flex-col gap-2.5 w-full">
+          <div class="cartoon-pill bg-[#12b886] text-white font-black text-sm sm:text-base py-2 px-4 text-center flex items-center justify-center gap-2">
+            <span>🎟️</span>
+            <span id="soldDisplay">Sold: 0</span>
+          </div>
+
+          <div class="cartoon-pill bg-[#ffd43b] text-[#1e1b3a] font-black text-sm sm:text-base py-2 px-4 text-center flex items-center justify-center gap-2">
+            <span>👥</span>
+            <span id="remainingDisplay">In Line: 0</span>
+          </div>
+
+          <div class="cartoon-pill bg-[#e03131] text-white font-black text-sm sm:text-base py-2 px-4 text-center flex items-center justify-center gap-2">
+            <span>⏱️</span>
+            <span id="timerDisplay">Time 0:00</span>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </div>
+
+  <!-- START / HOME SCREEN MODAL -->
+  <div id="homeModal" class="fixed inset-0 bg-[#161529]/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-[#fff9db] border-[5px] border-[#1e1b3a] rounded-[28px] max-w-lg w-full p-6 sm:p-7 shadow-[0_12px_0_#1e1b3a] relative animate-[popIn_0.25s_ease]">
+      
+      <div class="cartoon-pill bg-[#ff7714] text-white font-black text-xl sm:text-2xl py-2 px-6 text-center -mt-12 mb-4 mx-auto w-fit shadow-md">
+        🎟️ TICKET COUNTER
+      </div>
+
+      <p class="text-center text-sm sm:text-base font-bold text-[#3b3654] mb-4">
+        Serve the theatre line using <span class="text-[#7c3aed] font-black">FIFO (First-In, First-Out)</span>! Answer each customer's DSA question before their anger meter overflows!
+      </p>
+
+      <!-- How to Play Quick Rules Box -->
+      <div class="bg-white border-[3px] border-[#1e1b3a] rounded-2xl p-3.5 mb-5 text-xs sm:text-sm space-y-1.5 font-bold text-[#1e1b3a]">
+        <div class="flex items-center gap-2">
+          <span class="bg-[#40c057] text-white px-2 py-0.5 rounded-md border border-[#1e1b3a] font-black">✓ RIGHT</span>
+          <span>Sells ticket (+points & speed bonus) and <b>DEQUEUES</b> customer.</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="bg-[#ffd43b] text-[#1e1b3a] px-2 py-0.5 rounded-md border border-[#1e1b3a] font-black">✗ WRONG</span>
+          <span>Anger meter jumps <b>+25%</b>! Keep trying before time runs out.</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="bg-[#fa5252] text-white px-2 py-0.5 rounded-md border border-[#1e1b3a] font-black">💢 FULL</span>
+          <span>Customer storms off angry, dequeues, and you lose <b>1 Heart</b>.</span>
+        </div>
+      </div>
+
+      <!-- Difficulty / Queue Size Selection -->
+      <div class="mb-5">
+        <label class="block text-xs font-black uppercase tracking-wider text-[#5c5470] mb-2 text-center">
+          Select Shift Difficulty & Queue Size
+        </label>
+        <div class="grid grid-cols-3 gap-2.5" id="difficultySelector">
+          <button data-diff="easy" class="diff-btn btn-arcade bg-[#b2f2bb] text-[#1e1b3a] py-2.5 px-2 font-black text-xs sm:text-sm flex flex-col items-center">
+            <span>CHILL</span>
+            <span class="text-[11px] font-bold opacity-80">8 Customers</span>
+          </button>
+          <button data-diff="normal" class="diff-btn btn-arcade bg-[#ffd43b] ring-4 ring-[#7c3aed] text-[#1e1b3a] py-2.5 px-2 font-black text-xs sm:text-sm flex flex-col items-center">
+            <span>STANDARD</span>
+            <span class="text-[11px] font-bold opacity-80">10 Customers</span>
+          </button>
+          <button data-diff="rush" class="diff-btn btn-arcade bg-[#ffc9c9] text-[#1e1b3a] py-2.5 px-2 font-black text-xs sm:text-sm flex flex-col items-center">
+            <span>RUSH HOUR</span>
+            <span class="text-[11px] font-bold opacity-80">15 Customers</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <button id="startGameBtn" class="btn-arcade bg-[#40c057] text-white font-black text-lg py-3 px-6 flex-1 tracking-wide">
+          ▶ OPEN COUNTER
+        </button>
+        <button id="resumeGameBtn" class="hidden btn-arcade bg-[#4dabf7] text-[#1e1b3a] font-black text-base py-3 px-5">
+          RESUME
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER / VICTORY END SCREEN MODAL -->
+  <div id="endModal" class="hidden fixed inset-0 bg-[#161529]/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-[#fff9db] border-[5px] border-[#1e1b3a] rounded-[28px] max-w-md w-full p-6 sm:p-7 shadow-[0_12px_0_#1e1b3a] text-center">
+      
+      <div id="endBanner" class="cartoon-pill bg-[#40c057] text-white font-black text-2xl py-2 px-8 -mt-12 mb-3 mx-auto w-fit">
+        SHIFT COMPLETE!
+      </div>
+
+      <div id="endEmoji" class="text-5xl my-2">🏆🎟️</div>
+      <p id="endMessage" class="text-sm sm:text-base font-bold text-[#3b3654] mb-4">
+        You served the entire theatre queue with stellar DSA knowledge!
+      </p>
+
+      <!-- Final Scoreboard Breakdown -->
+      <div class="bg-white border-[3px] border-[#1e1b3a] rounded-2xl p-4 mb-5 grid grid-cols-2 gap-3 text-left">
+        <div class="bg-[#f3e8ff] p-2.5 rounded-xl border-2 border-[#1e1b3a]">
+          <div class="text-[11px] font-extrabold text-[#6b21a8] uppercase">Total Score</div>
+          <div id="finalScore" class="text-2xl font-black text-[#1e1b3a]">0</div>
+        </div>
+        <div class="bg-[#e6fcf5] p-2.5 rounded-xl border-2 border-[#1e1b3a]">
+          <div class="text-[11px] font-extrabold text-[#087f5b] uppercase">Tickets Sold</div>
+          <div id="finalSold" class="text-2xl font-black text-[#1e1b3a]">0 / 10</div>
+        </div>
+        <div class="bg-[#fff5f5] p-2.5 rounded-xl border-2 border-[#1e1b3a]">
+          <div class="text-[11px] font-extrabold text-[#c92a2a] uppercase">Lives Left</div>
+          <div id="finalLives" class="text-xl font-black text-[#1e1b3a]">3 ❤️</div>
+        </div>
+        <div class="bg-[#e7f5ff] p-2.5 rounded-xl border-2 border-[#1e1b3a]">
+          <div class="text-[11px] font-extrabold text-[#1864ab] uppercase">Time & Accuracy</div>
+          <div id="finalTimeAcc" class="text-lg font-black text-[#1e1b3a]">0:00 • 100%</div>
+        </div>
+      </div>
+
+      <button id="playAgainBtn" class="btn-arcade bg-[#ff7714] text-white font-black text-lg py-3 px-8 w-full tracking-wide">
+        🔄 PLAY AGAIN
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. DATA STRUCTURE 1: QUEUE (FIFO - First-In, First-Out)
+     * ============================================================================
+     * Explicit Queue implementation storing theatre customers waiting in line.
+     */
+    class CustomerQueue {
+      constructor() {
+        this.items = [];
+      }
+
+      // Add a new customer to the REAR of the queue
+      enqueue(customer) {
+        this.items.push(customer);
+      }
+
+      // Remove and return the customer at the FRONT of the queue
+      dequeue() {
+        if (this.isEmpty()) return null;
+        return this.items.shift();
+      }
+
+      // Peek at the customer currently at the FRONT without removing
+      front() {
+        if (this.isEmpty()) return null;
+        return this.items[0];
+      }
+
+      // Peek at the customer at the REAR
+      rear() {
+        if (this.isEmpty()) return null;
+        return this.items[this.items.length - 1];
+      }
+
+      size() {
+        return this.items.length;
+      }
+
+      isEmpty() {
+        return this.items.length === 0;
+      }
+
+      clear() {
+        this.items = [];
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 2. DATA STRUCTURE 2: ARRAY QUESTION BANK (DSA Multiple Choice Questions)
+     * ============================================================================
+     */
+    const QUESTION_BANK = [
+      {
+        topic: "Queue",
+        question: "Which structure is FIFO?",
+        options: ["Stack", "Queue", "Tree"],
+        answer: "Queue"
+      },
+      {
+        topic: "Stack",
+        question: "Which structure follows LIFO?",
+        options: ["Queue", "Stack", "Graph"],
+        answer: "Stack"
+      },
+      {
+        topic: "Queue Ops",
+        question: "Adding an item to a Queue is called?",
+        options: ["Push", "Enqueue", "Pop"],
+        answer: "Enqueue"
+      },
+      {
+        topic: "Queue Ops",
+        question: "Removing from the front of a Queue is?",
+        options: ["Dequeue", "Peek", "Insert"],
+        answer: "Dequeue"
+      },
+      {
+        topic: "Stack Ops",
+        question: "Which operation removes the top of a Stack?",
+        options: ["Dequeue", "Pop", "Shift"],
+        answer: "Pop"
+      },
+      {
+        topic: "Arrays",
+        question: "Time complexity to access Array[i] by index?",
+        options: ["O(1)", "O(n)", "O(log n)"],
+        answer: "O(1)"
+      },
+      {
+        topic: "Searching",
+        question: "Binary Search requires the array to be?",
+        options: ["Reversed", "Sorted", "Circular"],
+        answer: "Sorted"
+      },
+      {
+        topic: "Searching",
+        question: "Worst-case time of Binary Search?",
+        options: ["O(n)", "O(log n)", "O(1)"],
+        answer: "O(log n)"
+      },
+      {
+        topic: "Priority Queue",
+        question: "A Min-Heap always keeps which element at root?",
+        options: ["Smallest", "Largest", "Middle"],
+        answer: "Smallest"
+      },
+      {
+        topic: "Graph Traversal",
+        question: "BFS (Breadth-First Search) uses which structure?",
+        options: ["Stack", "Queue", "Heap"],
+        answer: "Queue"
+      },
+      {
+        topic: "Graph Traversal",
+        question: "DFS (Depth-First Search) uses which structure?",
+        options: ["Queue", "Stack", "Array"],
+        answer: "Stack"
+      },
+      {
+        topic: "Sorting",
+        question: "Average time complexity of Merge Sort?",
+        options: ["O(n log n)", "O(n²)", "O(n)"],
+        answer: "O(n log n)"
+      },
+      {
+        topic: "Sorting",
+        question: "Worst-case time complexity of Bubble Sort?",
+        options: ["O(n)", "O(log n)", "O(n²)"],
+        answer: "O(n²)"
+      },
+      {
+        topic: "Linked List",
+        question: "Last node of a singly Linked List points to?",
+        options: ["Head", "NULL", "Middle"],
+        answer: "NULL"
+      },
+      {
+        topic: "Trees",
+        question: "Max children a Binary Tree node can have?",
+        options: ["1", "2", "Unlimited"],
+        answer: "2"
+      },
+      {
+        topic: "BST",
+        question: "In a BST, left child values are always?",
+        options: ["Smaller", "Larger", "Equal"],
+        answer: "Smaller"
+      },
+      {
+        topic: "Stack Apps",
+        question: "Browser 'Back' button works best using a?",
+        options: ["Queue", "Stack", "Min-Heap"],
+        answer: "Stack"
+      },
+      {
+        topic: "Queue Apps",
+        question: "Printer job scheduling uses which structure?",
+        options: ["Stack", "Queue", "Binary Tree"],
+        answer: "Queue"
+      },
+      {
+        topic: "Hashing",
+        question: "Average lookup time in a Hash Table?",
+        options: ["O(1)", "O(n)", "O(n log n)"],
+        answer: "O(1)"
+      },
+      {
+        topic: "Recursion",
+        question: "Function calls in recursion are stored on?",
+        options: ["Call Queue", "Call Stack", "Heap Tree"],
+        answer: "Call Stack"
+      },
+      {
+        topic: "Deque",
+        question: "A Deque allows insertion and deletion at?",
+        options: ["Front only", "Rear only", "Both ends"],
+        answer: "Both ends"
+      },
+      {
+        topic: "Complexity",
+        question: "Which Big-O growth rate is the fastest?",
+        options: ["O(1)", "O(n)", "O(n²)"],
+        answer: "O(1)"
+      },
+      {
+        topic: "Graphs",
+        question: "A tree with N nodes always has how many edges?",
+        options: ["N - 1", "N", "N + 1"],
+        answer: "N - 1"
+      },
+      {
+        topic: "Circular Queue",
+        question: "Circular Queue solves what issue in linear arrays?",
+        options: ["Wasted space", "Sorting speed", "Stack overflow"],
+        answer: "Wasted space"
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 3. WEB AUDIO SOUND SYNTHESIZER (Zero external audio URLs needed)
+     * ============================================================================
+     */
+    class ArcadeAudio {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type, duration, delay = 0, vol = 0.14) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      playTicketSold() {
+        // Cheerful arcade coin/ticket chime
+        this.playTone(587.33, 'triangle', 0.12, 0, 0.16);    // D5
+        this.playTone(880.00, 'triangle', 0.24, 0.09, 0.18); // A5
+      }
+
+      playWrongAnswer() {
+        // Buzzer sound
+        this.playTone(165, 'sawtooth', 0.18, 0, 0.14);
+        this.playTone(130, 'sawtooth', 0.22, 0.1, 0.14);
+      }
+
+      playAngryLeave() {
+        // Descending sad horn
+        this.playTone(260, 'sawtooth', 0.18, 0, 0.15);
+        this.playTone(210, 'sawtooth', 0.18, 0.16, 0.15);
+        this.playTone(155, 'sawtooth', 0.35, 0.32, 0.16);
+      }
+
+      playWinFanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((n, i) => this.playTone(n, 'triangle', 0.25, i * 0.12, 0.18));
+      }
+
+      playGameOver() {
+        const notes = [392.00, 349.23, 329.63, 261.63];
+        notes.forEach((n, i) => this.playTone(n, 'sawtooth', 0.28, i * 0.16, 0.14));
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 4. CUSTOMER CHARACTER GENERATOR & SVG RENDERER
+     * ============================================================================
+     */
+    const CUSTOMER_STYLES = [
+      { name: "Sam", shirt: "#339af0", hair: "#4a2c18", skin: "#f5c29b", pigtails: false },
+      { name: "Maya", shirt: "#37b24d", hair: "#1e1b3a", skin: "#e0a370", pigtails: true },
+      { name: "Leo", shirt: "#b197fc", hair: "#6b3e26", skin: "#f8d3b4", pigtails: false },
+      { name: "Aria", shirt: "#ff922b", hair: "#3d2314", skin: "#d99b66", pigtails: false },
+      { name: "Zoe", shirt: "#f06595", hair: "#1e1b3a", skin: "#f5c29b", pigtails: true },
+      { name: "Noah", shirt: "#20c997", hair: "#2b1d12", skin: "#c68642", pigtails: false },
+      { name: "Mia", shirt: "#fcc419", hair: "#5c2d0c", skin: "#f8d3b4", pigtails: true }
+    ];
+
+    function createCustomerSVG(style, mood = 'happy') {
+      // mood: 'happy' | 'neutral' | 'annoyed' | 'furious'
+      const faceTint = mood === 'furious' ? '#ff8787' : style.skin;
+      
+      let mouthPath = `<path d="M33 43 Q39 49 45 43" fill="none" stroke="#1e1b3a" stroke-width="2.5" stroke-linecap="round"/>`;
+      let eyebrows = '';
+      let steam = '';
+
+      if (mood === 'neutral') {
+        mouthPath = `<line x1="34" y1="45" x2="44" y2="45" stroke="#1e1b3a" stroke-width="2.5" stroke-linecap="round"/>`;
+      } else if (mood === 'annoyed') {
+        mouthPath = `<path d="M33 47 Q39 42 45 47" fill="none" stroke="#1e1b3a" stroke-width="2.5" stroke-linecap="round"/>`;
+        eyebrows = `
+          <line x1="28" y1="30" x2="36" y2="33" stroke="#1e1b3a" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="50" y1="30" x2="42" y2="33" stroke="#1e1b3a" stroke-width="2.5" stroke-linecap="round"/>
+        `;
+      } else if (mood === 'furious') {
+        mouthPath = `<path d="M32 48 Q39 40 46 48 Z" fill="#c92a2a" stroke="#1e1b3a" stroke-width="2"/>`;
+        eyebrows = `
+          <line x1="27" y1="29" x2="37" y2="34" stroke="#1e1b3a" stroke-width="3" stroke-linecap="round"/>
+          <line x1="51" y1="29" x2="41" y2="34" stroke="#1e1b3a" stroke-width="3" stroke-linecap="round"/>
+        `;
+        steam = `
+          <circle class="steam-puff" cx="14" cy="22" r="5" fill="#ffffff" stroke="#1e1b3a" stroke-width="2"/>
+          <circle class="steam-puff" cx="64" cy="22" r="5" fill="#ffffff" stroke="#1e1b3a" stroke-width="2" style="animation-delay:0.3s"/>
+        `;
+      }
+
+      const pigtailsSVG = style.pigtails ? `
+        <circle cx="16" cy="36" r="10" fill="${style.hair}" stroke="#1e1b3a" stroke-width="3"/>
+        <circle cx="62" cy="36" r="10" fill="${style.hair}" stroke="#1e1b3a" stroke-width="3"/>
+      ` : '';
+
+      return `
+        <svg width="78" height="104" viewBox="0 0 78 104" overflow="visible">
+          ${steam}
+          <!-- Legs / Pants -->
+          <rect x="29" y="80" width="8" height="18" rx="3" fill="#2b2d42" stroke="#1e1b3a" stroke-width="3"/>
+          <rect x="41" y="80" width="8" height="18" rx="3" fill="#2b2d42" stroke="#1e1b3a" stroke-width="3"/>
+          <!-- Shoes -->
+          <ellipse cx="32" cy="99" rx="6" ry="3.5" fill="#1e1b3a"/>
+          <ellipse cx="46" cy="99" rx="6" ry="3.5" fill="#1e1b3a"/>
+          
+          <!-- Arms -->
+          <path d="M24 58 L14 75" stroke="${style.skin}" stroke-width="8" stroke-linecap="round"/>
+          <path d="M24 58 L14 75" stroke="#1e1b3a" stroke-width="3" stroke-linecap="round"/>
+          <path d="M54 58 L64 75" stroke="${style.skin}" stroke-width="8" stroke-linecap="round"/>
+          <path d="M54 58 L64 75" stroke="#1e1b3a" stroke-width="3" stroke-linecap="round"/>
+
+          <!-- Torso / Shirt -->
+          <rect x="23" y="53" width="32" height="31" rx="10" fill="${style.shirt}" stroke="#1e1b3a" stroke-width="3.5"/>
+
+          <!-- Pigtails if applicable -->
+          ${pigtailsSVG}
+
+          <!-- Head -->
+          <circle cx="39" cy="35" r="19" fill="${faceTint}" stroke="#1e1b3a" stroke-width="3.5"/>
+          
+          <!-- Hair Cap -->
+          <path d="M20 33 C20 15, 58 15, 58 33 C52 25, 45 25, 39 29 C33 25, 26 25, 20 33 Z" fill="${style.hair}" stroke="#1e1b3a" stroke-width="2.5"/>
+
+          <!-- Eyes / Glasses -->
+          <circle cx="32" cy="36" r="5" fill="#ffffff" stroke="#1e1b3a" stroke-width="2.5"/>
+          <circle cx="46" cy="36" r="5" fill="#ffffff" stroke="#1e1b3a" stroke-width="2.5"/>
+          <circle cx="31" cy="36" r="2.2" fill="#1e1b3a"/>
+          <circle cx="45" cy="36" r="2.2" fill="#1e1b3a"/>
+
+          ${eyebrows}
+
+          <!-- Cheeks -->
+          <ellipse cx="26" cy="42" rx="3.2" ry="1.8" fill="#fb7185" opacity="0.65"/>
+          <ellipse cx="52" cy="42" rx="3.2" ry="1.8" fill="#fb7185" opacity="0.65"/>
+
+          <!-- Mouth -->
+          ${mouthPath}
+        </svg>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * 5. MAIN GAME ENGINE & STATE MANAGEMENT
+     * ============================================================================
+     */
+    const DIFFICULTY_CONFIG = {
+      easy: { totalCustomers: 8, angerRatePerSec: 6.5, label: "Chill" },
+      normal: { totalCustomers: 10, angerRatePerSec: 9.2, label: "Standard" },
+      rush: { totalCustomers: 15, angerRatePerSec: 12.5, label: "Rush Hour" }
+    };
+
+    const state = {
+      difficulty: 'normal',
+      queue: new CustomerQueue(),
+      totalCustomersToSpawn: 10,
+      spawnedCount: 0,
+      lives: 3,
+      score: 0,
+      sold: 0,
+      streak: 0,
+      totalAttempts: 0,
+      correctAttempts: 0,
+      elapsedSeconds: 0,
+      isPlaying: false,
+      isPaused: false,
+      isTransitioning: false,
+      currentQuestion: null,
+      usedQuestionIndices: new Set(),
+      lastFrameTime: 0,
+      timerInterval: null,
+      animFrameId: null
+    };
+
+    const audio = new ArcadeAudio();
+
+    // DOM Elements
+    const els = {
+      homeBtn: document.getElementById('homeBtn'),
+      soundToggleBtn: document.getElementById('soundToggleBtn'),
+      soundIcon: document.getElementById('soundIcon'),
+      toggleQueueBarBtn: document.getElementById('toggleQueueBarBtn'),
+      fifoInspectorBar: document.getElementById('fifoInspectorBar'),
+      fifoNodesContainer: document.getElementById('fifoNodesContainer'),
+      queueCountBadge: document.getElementById('queueCountBadge'),
+      dsaOperationLog: document.getElementById('dsaOperationLog'),
+      marqueeScallops: document.getElementById('marqueeScallops'),
+      theatreStage: document.getElementById('theatreStage'),
+      customersStageLayer: document.getElementById('customersStageLayer'),
+      fxLayer: document.getElementById('fxLayer'),
+      speechBubble: document.getElementById('speechBubble'),
+      questionTopicBadge: document.getElementById('questionTopicBadge'),
+      customerProgressBadge: document.getElementById('customerProgressBadge'),
+      questionText: document.getElementById('questionText'),
+      questionSubtitle: document.getElementById('questionSubtitle'),
+      answerBtns: Array.from(document.querySelectorAll('.answer-btn')),
+      frontLabel: document.getElementById('frontLabel'),
+      rearLabel: document.getElementById('rearLabel'),
+      heartsContainer: document.getElementById('heartsContainer'),
+      scoreDisplay: document.getElementById('scoreDisplay'),
+      streakBadge: document.getElementById('streakBadge'),
+      soldDisplay: document.getElementById('soldDisplay'),
+      remainingDisplay: document.getElementById('remainingDisplay'),
+      timerDisplay: document.getElementById('timerDisplay'),
+      homeModal: document.getElementById('homeModal'),
+      diffBtns: Array.from(document.querySelectorAll('.diff-btn')),
+      startGameBtn: document.getElementById('startGameBtn'),
+      resumeGameBtn: document.getElementById('resumeGameBtn'),
+      endModal: document.getElementById('endModal'),
+      endBanner: document.getElementById('endBanner'),
+      endEmoji: document.getElementById('endEmoji'),
+      endMessage: document.getElementById('endMessage'),
+      finalScore: document.getElementById('finalScore'),
+      finalSold: document.getElementById('finalSold'),
+      finalLives: document.getElementById('finalLives'),
+      finalTimeAcc: document.getElementById('finalTimeAcc'),
+      playAgainBtn: document.getElementById('playAgainBtn')
+    };
+
+    // Build Marquee Scallops
+    function buildMarquee() {
+      els.marqueeScallops.innerHTML = '';
+      for (let i = 0; i < 26; i++) {
+        const div = document.createElement('div');
+        div.className = 'scallop';
+        els.marqueeScallops.appendChild(div);
+      }
+    }
+
+    // Pick a non-repeating random question from the Array Question Bank
+    function getNextQuestion() {
+      if (state.usedQuestionIndices.size >= QUESTION_BANK.length) {
+        state.usedQuestionIndices.clear();
+      }
+      let idx;
+      do {
+        idx = Math.floor(Math.random() * QUESTION_BANK.length);
+      } while (state.usedQuestionIndices.has(idx));
+
+      state.usedQuestionIndices.add(idx);
+      const q = QUESTION_BANK[idx];
+
+      // Shuffle options so position isn't predictable
+      const shuffledOptions = [...q.options].sort(() => Math.random() - 0.5);
+      return {
+        topic: q.topic,
+        question: q.question,
+        options: shuffledOptions,
+        answer: q.answer
+      };
+    }
+
+    // Create a new customer object and ENQUEUE into the FIFO Queue
+    function enqueueNewCustomer(initialOffsetIndex = null) {
+      if (state.spawnedCount >= state.totalCustomersToSpawn) return false;
+
+      state.spawnedCount++;
+      const style = CUSTOMER_STYLES[(state.spawnedCount - 1) % CUSTOMER_STYLES.length];
+      const id = state.spawnedCount;
+
+      const el = document.createElement('div');
+      el.className = 'customer-entity customer-bob';
+      el.id = `cust-${id}`;
+
+      // Start off-screen right if entering mid-game, or at slot position on initial load
+      const startX = initialOffsetIndex !== null
+        ? getSlotXPosition(initialOffsetIndex)
+        : els.theatreStage.clientWidth + 60;
+      el.style.left = `${startX}px`;
+
+      el.innerHTML = `
+        <!-- Anger Meter Pill Above Head -->
+        <div class="w-16 h-3.5 bg-white border-[2.5px] border-[#1e1b3a] rounded-full overflow-hidden mb-1 shadow-sm p-[1.5px]">
+          <div class="anger-fill h-full rounded-full transition-all duration-75" style="width: 8%; background-color: #40c057;"></div>
+        </div>
+        <!-- Customer ID Tag -->
+        <div class="text-[10px] font-black bg-white/90 border border-[#1e1b3a] px-1.5 rounded-full mb-0.5 text-[#1e1b3a]">
+          #${id} ${style.name}
+        </div>
+        <!-- Character SVG -->
+        <div class="char-svg-wrap">${createCustomerSVG(style, 'happy')}</div>
+      `;
+
+      els.customersStageLayer.appendChild(el);
+
+      const customerObj = {
+        id,
+        name: style.name,
+        style,
+        anger: 5, // 0 to 100
+        mood: 'happy',
+        el
+      };
+
+      state.queue.enqueue(customerObj);
+      logDSAOperation(`ENQUEUE(#${id} ${style.name}) → Rear of Queue`);
+      return true;
+    }
+
+    // Compute responsive X coordinate for each slot in the visible line (up to 5 visible on stage)
+    function getSlotXPosition(slotIndex) {
+      const stageWidth = els.theatreStage.clientWidth || 820;
+      const isMobile = stageWidth < 640;
+      const firstSlotX = isMobile ? 168 : 245;
+      const spacing = isMobile ? Math.max(66, (stageWidth - 220) / 4) : Math.min(108, (stageWidth - 330) / 4);
+      return Math.round(firstSlotX + slotIndex * spacing);
+    }
+
+    // Reposition all customers currently in the Queue smoothly
+    function layoutQueueOnStage() {
+      const visibleLimit = 5;
+      state.queue.items.forEach((cust, idx) => {
+        if (idx < visibleLimit) {
+          cust.el.style.display = 'flex';
+          const targetX = getSlotXPosition(idx);
+          cust.el.style.left = `${targetX}px`;
+          cust.el.style.zIndex = 25 - idx;
+        } else {
+          // Waiting just off-stage right until space opens in the visible line
+          cust.el.style.left = `${(els.theatreStage.clientWidth || 820) + 60}px`;
+        }
+      });
+
+      // Update FRONT and REAR stage floor markers
+      const count = Math.min(state.queue.size(), visibleLimit);
+      if (count > 0) {
+        els.frontLabel.style.opacity = '1';
+        els.frontLabel.style.left = `${getSlotXPosition(0) + 12}px`;
+
+        if (count > 1) {
+          els.rearLabel.style.opacity = '1';
+          els.rearLabel.style.left = `${getSlotXPosition(count - 1) + 14}px`;
+        } else {
+          els.rearLabel.style.opacity = '0';
+        }
+      } else {
+        els.frontLabel.style.opacity = '0';
+        els.rearLabel.style.opacity = '0';
+      }
+
+      renderFIFOInspector();
+    }
+
+    // Update the live FIFO Queue Visualizer Strip
+    function renderFIFOInspector() {
+      els.queueCountBadge.textContent = state.queue.size();
+      els.fifoNodesContainer.innerHTML = '';
+
+      if (state.queue.isEmpty()) {
+        els.fifoNodesContainer.innerHTML = `<span class="text-xs font-bold text-gray-400 italic">[ Empty Queue ]</span>`;
+        return;
+      }
+
+      state.queue.items.slice(0, 7).forEach((cust, idx) => {
+        const badge = document.createElement('div');
+        const isFront = idx === 0;
+        badge.className = `px-2.5 py-0.5 rounded-lg border-2 border-[#1e1b3a] text-xs font-black whitespace-nowrap flex items-center gap-1 ${
+          isFront ? 'bg-[#ffd43b] text-[#1e1b3a] scale-105' : 'bg-white text-[#3b3654]'
+        }`;
+        badge.innerHTML = `<span>#${cust.id}</span><span class="hidden sm:inline">${cust.name}</span>`;
+        els.fifoNodesContainer.appendChild(badge);
+      });
+
+      if (state.queue.size() > 7) {
+        const more = document.createElement('span');
+        more.className = 'text-xs font-black text-[#7c3aed]';
+        more.textContent = `+${state.queue.size() - 7}`;
+        els.fifoNodesContainer.appendChild(more);
+      }
+    }
+
+    function logDSAOperation(text) {
+      els.dsaOperationLog.textContent = text;
+    }
+
+    // Present the current FRONT customer's question
+    function loadFrontCustomerQuestion() {
+      const frontCust = state.queue.front();
+      if (!frontCust) return;
+
+      state.currentQuestion = getNextQuestion();
+      const servedSoFar = state.totalCustomersToSpawn - state.queue.size() + 1;
+
+      els.questionTopicBadge.textContent = state.currentQuestion.topic;
+      els.customerProgressBadge.textContent = `Customer ${servedSoFar} of ${state.totalCustomersToSpawn}`;
+      els.questionText.textContent = state.currentQuestion.question;
+      els.questionSubtitle.textContent = "I will buy a ticket if you are right!";
+      els.questionSubtitle.className = "text-xs sm:text-sm font-extrabold text-[#9a3412] mt-1";
+
+      // Pop speech bubble animation
+      els.speechBubble.style.transform = 'scale(0.95)';
+      requestAnimationFrame(() => {
+        els.speechBubble.style.transform = 'scale(1)';
+      });
+
+      // Populate the 3 arcade answer buttons
+      els.answerBtns.forEach((btn, idx) => {
+        const optionText = state.currentQuestion.options[idx];
+        btn.querySelector('.btn-label').textContent = optionText;
+        btn.dataset.answer = optionText;
+        btn.disabled = false;
+        btn.classList.remove('shake-anim', 'opacity-50');
+      });
+    }
+
+    // Update customer anger bar color & facial expression
+    function updateCustomerVisualAnger(customer) {
+      const fillEl = customer.el.querySelector('.anger-fill');
+      const svgWrap = customer.el.querySelector('.char-svg-wrap');
+      const pct = Math.min(100, Math.max(5, customer.anger));
+      fillEl.style.width = `${pct}%`;
+
+      let color = '#40c057'; // Green
+      let nextMood = 'happy';
+
+      if (pct >= 75) {
+        color = '#fa5252'; // Red
+        nextMood = 'furious';
+        customer.el.classList.add('furious-anim');
+      } else if (pct >= 50) {
+        color = '#fd7e14'; // Orange
+        nextMood = 'annoyed';
+        customer.el.classList.remove('furious-anim');
+      } else if (pct >= 25) {
+        color = '#fcc419'; // Yellow
+        nextMood = 'neutral';
+        customer.el.classList.remove('furious-anim');
+      } else {
+        customer.el.classList.remove('furious-anim');
+      }
+
+      fillEl.style.backgroundColor = color;
+
+      if (customer.mood !== nextMood) {
+        customer.mood = nextMood;
+        svgWrap.innerHTML = createCustomerSVG(customer.style, nextMood);
+      }
+    }
+
+    // Spawn flying ticket & floating score popup
+    function spawnSaleEffects(pointsEarned, customerEl) {
+      // Flying Golden Ticket
+      const tkt = document.createElement('div');
+      tkt.className = 'flying-ticket bg-[#ffd43b] border-[3px] border-[#1e1b3a] rounded-lg px-2.5 py-1 font-black text-xs text-[#d92626] shadow-md';
+      tkt.textContent = '🎟️ TKT';
+      els.fxLayer.appendChild(tkt);
+      setTimeout(() => tkt.remove(), 700);
+
+      // Floating Points
+      const popup = document.createElement('div');
+      popup.className = 'score-popup text-[#40c057]';
+      popup.style.left = `${parseInt(customerEl.style.left || 250, 10) + 15}px`;
+      popup.style.bottom = '210px';
+      popup.textContent = `+${pointsEarned}`;
+      els.fxLayer.appendChild(popup);
+      setTimeout(() => popup.remove(), 950);
+    }
+
+    function spawnPenaltyPopup(text, customerEl) {
+      const popup = document.createElement('div');
+      popup.className = 'score-popup text-[#fa5252]';
+      popup.style.left = `${parseInt(customerEl.style.left || 250, 10) + 10}px`;
+      popup.style.bottom = '210px';
+      popup.textContent = text;
+      els.fxLayer.appendChild(popup);
+      setTimeout(() => popup.remove(), 950);
+    }
+
+    // Handle Player Clicking an Answer Button
+    function handleAnswerSelection(btn) {
+      if (!state.isPlaying || state.isPaused || state.isTransitioning) return;
+      const frontCust = state.queue.front();
+      if (!frontCust) return;
+
+      const chosen = btn.dataset.answer;
+      state.totalAttempts++;
+
+      if (chosen === state.currentQuestion.answer) {
+        // CORRECT ANSWER!
+        state.correctAttempts++;
+        state.isTransitioning = true;
+        audio.playTicketSold();
+
+        // Calculate score: 100 base + patience speed bonus + streak bonus
+        const patienceBonus = Math.round(Math.max(0, 100 - frontCust.anger) * 0.5);
+        const streakBonus = state.streak * 10;
+        const totalPoints = 100 + patienceBonus + streakBonus;
+
+        state.score += totalPoints;
+        state.sold++;
+        state.streak++;
+
+        // Disable buttons briefly during dequeue animation
+        els.answerBtns.forEach(b => (b.disabled = true));
+
+        // Happy face & ticket sold message
+        frontCust.mood = 'happy';
+        frontCust.el.classList.remove('furious-anim');
+        frontCust.el.querySelector('.char-svg-wrap').innerHTML = createCustomerSVG(frontCust.style, 'happy');
+        els.questionSubtitle.textContent = "Awesome! Thanks for the ticket! 🎟️";
+        els.questionSubtitle.className = "text-xs sm:text-sm font-black text-[#12b886] mt-1";
+
+        spawnSaleEffects(totalPoints, frontCust.el);
+        updateHUD();
+
+        // Dequeue customer and animate exiting happy
+        setTimeout(() => {
+          const served = state.queue.dequeue();
+          logDSAOperation(`DEQUEUE(#${served.id} ${served.name}) → Ticket Sold!`);
+
+          if (served && served.el) {
+            served.el.classList.add('customer-walk');
+            served.el.style.left = '135px';
+            served.el.style.opacity = '0';
+            served.el.style.transform = 'scale(0.85)';
+            setTimeout(() => served.el.remove(), 450);
+          }
+
+          // Enqueue next waiting customer from backstock if available
+          enqueueNewCustomer();
+          layoutQueueOnStage();
+
+          if (state.queue.isEmpty()) {
+            endGame(true);
+          } else {
+            state.isTransitioning = false;
+            loadFrontCustomerQuestion();
+          }
+        }, 420);
+
+      } else {
+        // WRONG ANSWER!
+        state.streak = 0;
+        audio.playWrongAnswer();
+
+        // Button & Speech Bubble Shake
+        btn.classList.remove('shake-anim');
+        void btn.offsetWidth; // trigger reflow
+        btn.classList.add('shake-anim');
+        btn.disabled = true; // disable this wrong option so they pick from remaining
+
+        els.speechBubble.classList.remove('shake-anim');
+        void els.speechBubble.offsetWidth;
+        els.speechBubble.classList.add('shake-anim');
+
+        // Increase anger by +26%
+        frontCust.anger = Math.min(100, frontCust.anger + 26);
+        updateCustomerVisualAnger(frontCust);
+        spawnPenaltyPopup('+ANGER!', frontCust.el);
+
+        els.questionSubtitle.textContent = "Wrong! Hurry up, I'm losing patience!";
+        els.questionSubtitle.className = "text-xs sm:text-sm font-black text-[#e03131] mt-1";
+
+        updateHUD();
+
+        // If wrong answer pushed anger to 100%, immediately trigger angry walkout
+        if (frontCust.anger >= 100) {
+          handleCustomerAngryWalkout();
+        }
+      }
+    }
+
+    // Handle Front Customer Anger Meter Reaching 100%
+    function handleCustomerAngryWalkout() {
+      if (state.isTransitioning) return;
+      state.isTransitioning = true;
+      state.streak = 0;
+      audio.playAngryLeave();
+
+      els.answerBtns.forEach(b => (b.disabled = true));
+
+      const angryCust = state.queue.dequeue();
+      logDSAOperation(`DEQUEUE(#${angryCust.id} ${angryCust.name}) → Left Angry! (-1 Life)`);
+
+      els.questionSubtitle.textContent = "Too slow! I'm leaving! 💢";
+      els.questionSubtitle.className = "text-xs sm:text-sm font-black text-[#e03131] mt-1";
+
+      // Lose 1 Heart
+      state.lives = Math.max(0, state.lives - 1);
+      updateHeartsUI();
+      updateHUD();
+
+      if (angryCust && angryCust.el) {
+        angryCust.el.classList.remove('furious-anim');
+        angryCust.el.classList.add('customer-walk');
+        angryCust.el.style.left = `${(els.theatreStage.clientWidth || 820) + 80}px`;
+        angryCust.el.style.opacity = '0';
+        setTimeout(() => angryCust.el.remove(), 550);
+      }
+
+      // Enqueue next waiting customer if available
+      enqueueNewCustomer();
+      layoutQueueOnStage();
+
+      setTimeout(() => {
+        if (state.lives <= 0) {
+          endGame(false);
+        } else if (state.queue.isEmpty()) {
+          endGame(true);
+        } else {
+          state.isTransitioning = false;
+          loadFrontCustomerQuestion();
+        }
+      }, 500);
+    }
+
+    // Update Hearts Display
+    function updateHeartsUI() {
+      const heartSVGs = els.heartsContainer.querySelectorAll('.heart-icon');
+      heartSVGs.forEach((svg, idx) => {
+        if (idx < state.lives) {
+          svg.classList.remove('heart-lost');
+          svg.style.opacity = '1';
+          svg.style.filter = 'none';
+        } else {
+          svg.classList.add('heart-lost');
+        }
+      });
+    }
+
+    // Update Right Panel Counters
+    function updateHUD() {
+      els.scoreDisplay.textContent = state.score;
+      els.streakBadge.textContent = `Streak: ${state.streak} 🔥`;
+      els.soldDisplay.textContent = `Sold: ${state.sold}`;
+      els.remainingDisplay.textContent = `In Line: ${state.queue.size()}`;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    // Main Animation Loop (Smoothly increases FRONT customer's anger meter)
+    function gameLoop(timestamp) {
+      if (!state.lastFrameTime) state.lastFrameTime = timestamp;
+      const dt = (timestamp - state.lastFrameTime) / 1000;
+      state.lastFrameTime = timestamp;
+
+      if (state.isPlaying && !state.isPaused && !state.isTransitioning) {
+        const frontCust = state.queue.front();
+        if (frontCust) {
+          const rate = DIFFICULTY_CONFIG[state.difficulty].angerRatePerSec;
+          frontCust.anger += rate * dt;
+          updateCustomerVisualAnger(frontCust);
+
+          if (frontCust.anger >= 100) {
+            handleCustomerAngryWalkout();
+          }
+        }
+      }
+
+      state.animFrameId = requestAnimationFrame(gameLoop);
+    }
+
+    // Start / Reset Game Session
+    function startNewGame() {
+      audio.init();
+      const config = DIFFICULTY_CONFIG[state.difficulty];
+
+      // Clear previous stage customers & timers
+      els.customersStageLayer.innerHTML = '';
+      els.fxLayer.innerHTML = '';
+      clearInterval(state.timerInterval);
+
+      state.queue.clear();
+      state.totalCustomersToSpawn = config.totalCustomers;
+      state.spawnedCount = 0;
+      state.lives = 3;
+      state.score = 0;
+      state.sold = 0;
+      state.streak = 0;
+      state.totalAttempts = 0;
+      state.correctAttempts = 0;
+      state.elapsedSeconds = 0;
+      state.isPlaying = true;
+      state.isPaused = false;
+      state.isTransitioning = false;
+      state.lastFrameTime = performance.now();
+
+      // Enqueue initial visible line of up to 5 customers
+      const initialLineCount = Math.min(5, state.totalCustomersToSpawn);
+      for (let i = 0; i < initialLineCount; i++) {
+        enqueueNewCustomer(i);
+      }
+
+      layoutQueueOnStage();
+      updateHeartsUI();
+      updateHUD();
+      els.timerDisplay.textContent = 'Time 0:00';
+      loadFrontCustomerQuestion();
+
+      // Hide modals
+      els.homeModal.classList.add('hidden');
+      els.endModal.classList.add('hidden');
+      els.resumeGameBtn.classList.remove('hidden');
+
+      // Start 1-second clock timer
+      state.timerInterval = setInterval(() => {
+        if (state.isPlaying && !state.isPaused) {
+          state.elapsedSeconds++;
+          els.timerDisplay.textContent = `Time ${formatTime(state.elapsedSeconds)}`;
+        }
+      }, 1000);
+    }
+
+    // End Game (Victory or Game Over)
+    function endGame(isVictory) {
+      state.isPlaying = false;
+      clearInterval(state.timerInterval);
+      els.resumeGameBtn.classList.add('hidden');
+
+      const accuracy = state.totalAttempts > 0
+        ? Math.round((state.correctAttempts / state.totalAttempts) * 100)
+        : 100;
+
+      if (isVictory) {
+        audio.playWinFanfare();
+        els.endBanner.textContent = 'SHIFT COMPLETE!';
+        els.endBanner.className = 'cartoon-pill bg-[#40c057] text-white font-black text-2xl py-2 px-8 -mt-12 mb-3 mx-auto w-fit';
+        els.endEmoji.textContent = '🏆🎟️🎉';
+        els.endMessage.textContent = 'Awesome job! Every customer in the queue has been processed!';
+      } else {
+        audio.playGameOver();
+        els.endBanner.textContent = 'GAME OVER!';
+        els.endBanner.className = 'cartoon-pill bg-[#fa5252] text-white font-black text-2xl py-2 px-8 -mt-12 mb-3 mx-auto w-fit';
+        els.endEmoji.textContent = '💢💔😢';
+        els.endMessage.textContent = 'Too many customers lost patience and left angry!';
+      }
+
+      els.finalScore.textContent = state.score;
+      els.finalSold.textContent = `${state.sold} / ${state.totalCustomersToSpawn}`;
+      els.finalLives.textContent = `${state.lives} ❤️`;
+      els.finalTimeAcc.textContent = `${formatTime(state.elapsedSeconds)} • ${accuracy}%`;
+
+      els.endModal.classList.remove('hidden');
+    }
+
+    /**
+     * ============================================================================
+     * 6. EVENT LISTENERS & INITIALIZATION
+     * ============================================================================
+     */
+    els.answerBtns.forEach(btn => {
+      btn.addEventListener('click', () => handleAnswerSelection(btn));
+    });
+
+    // Keyboard shortcuts (1, 2, 3) for fast arcade play
+    window.addEventListener('keydown', (e) => {
+      if (!state.isPlaying || state.isPaused) return;
+      if (e.key === '1') handleAnswerSelection(els.answerBtns[0]);
+      if (e.key === '2') handleAnswerSelection(els.answerBtns[1]);
+      if (e.key === '3') handleAnswerSelection(els.answerBtns[2]);
+    });
+
+    // Difficulty selector buttons on Home Screen
+    els.diffBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        els.diffBtns.forEach(b => b.classList.remove('ring-4', 'ring-[#7c3aed]'));
+        btn.classList.add('ring-4', 'ring-[#7c3aed]');
+        state.difficulty = btn.dataset.diff;
+      });
+    });
+
+    els.startGameBtn.addEventListener('click', startNewGame);
+    els.playAgainBtn.addEventListener('click', startNewGame);
+
+    els.homeBtn.addEventListener('click', () => {
+      if (state.isPlaying) {
+        state.isPaused = true;
+      }
+      els.homeModal.classList.remove('hidden');
+    });
+
+    els.resumeGameBtn.addEventListener('click', () => {
+      state.isPaused = false;
+      state.lastFrameTime = performance.now();
+      els.homeModal.classList.add('hidden');
+    });
+
+    els.soundToggleBtn.addEventListener('click', () => {
+      audio.muted = !audio.muted;
+      els.soundIcon.textContent = audio.muted ? '🔇' : '🔊';
+    });
+
+    els.toggleQueueBarBtn.addEventListener('click', () => {
+      els.fifoInspectorBar.classList.toggle('hidden');
+    });
+
+    // Recalculate stage queue positions responsively on window resize
+    window.addEventListener('resize', () => {
+      if (state.queue.size() > 0) {
+        layoutQueueOnStage();
+      }
+    });
+
+    // Initialize on Window Load
+    window.onload = function () {
+      buildMarquee();
+      state.animFrameId = requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
